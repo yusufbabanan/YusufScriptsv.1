@@ -1,67 +1,175 @@
--- YUSUF PRO V1 - TAMAMEN ÖZEL TASARIM
-local ScreenGui = Instance.new("ScreenGui")
-local MainFrame = Instance.new("Frame")
-local Title = Instance.new("TextLabel")
-local Container = Instance.new("ScrollingFrame")
-local UIListLayout = Instance.new("UIListLayout")
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 
--- Menüyü Oluştur ve Ekrana Koy
-ScreenGui.Parent = game.CoreGui
-ScreenGui.Name = "YusufHileMenu"
+-- ### ANA PENCERE ###
+local Window = Rayfield:CreateWindow({
+   Name = "Yusuf Ultimate V300 - JAIL UPDATE",
+   LoadingTitle = "YUSUFTAN SEVDİKLERİNE",
+   LoadingSubtitle = "Sistemler Hazırlanıyor...",
+   ConfigurationSaving = { Enabled = false },
+   KeySystem = true,
+   KeySettings = {
+      Title = "GİRİŞ: YUSUFSANAL",
+      Subtitle = "Key: YUSUFSANAL",
+      Note = "Sadece girişte anahtar istenir.",
+      Key = {"YUSUFSANAL"} 
+   }
+})
 
--- Ana Panel Tasarımı
-MainFrame.Name = "MainFrame"
-MainFrame.Parent = ScreenGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30) -- Koyu Gri/Siyah
-MainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
-MainFrame.Size = UDim2.new(0, 400, 0, 300)
-MainFrame.Active = true
-MainFrame.Draggable = true -- Menüyü tutup sürükleyebilirsin!
+-- DEĞİŞKENLER
+local SpeedActive = false
+local SpeedValue = 50
+local Noclip = false
+local InfJump = false
+local ESPActive = false
+local LaggerActive = false
+local SelectedPlayer = nil
 
--- Başlık Kısmı
-Title.Name = "Title"
-Title.Parent = MainFrame
-Title.BackgroundColor3 = Color3.fromRGB(200, 0, 0) -- Kırmızı Başlık
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Font = Enum.Font.GothamBold
-Title.Text = "YUSUF ULTIMATE V1"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 20
+-- ### SEKME: HAREKET ###
+local Tab1 = Window:CreateTab("HAREKET", 4483362458)
 
--- Buton Alanı
-Container.Name = "Container"
-Container.Parent = MainFrame
-Container.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-Container.Position = UDim2.new(0, 10, 0, 50)
-Container.Size = UDim2.new(0, 380, 0, 240)
-Container.CanvasSize = UDim2.new(0, 0, 2, 0)
-Container.ScrollBarThickness = 5
+Tab1:CreateToggle({
+   Name = "Hız Hilesi (50)",
+   CurrentValue = false,
+   Callback = function(Value) SpeedActive = Value end,
+})
 
-UIListLayout.Parent = Container
-UIListLayout.Padding = UDim.new(0, 5)
+Tab1:CreateToggle({
+   Name = "Infinite Jump",
+   CurrentValue = false,
+   Callback = function(Value) InfJump = Value end,
+})
 
--- BUTON OLUŞTURMA FONKSİYONU (İşini kolaylaştırır)
-local function CreateButton(name, callback)
-    local Button = Instance.new("TextButton")
-    Button.Parent = Container
-    Button.Size = UDim2.new(1, -10, 0, 40)
-    Button.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-    Button.Font = Enum.Font.Gotham
-    Button.Text = name
-    Button.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Button.TextSize = 16
-    
-    -- Yuvarlak Köşeler
-    local UICorner = Instance.new("UICorner")
-    UICorner.CornerRadius = UDim.new(0, 8)
-    UICorner.Parent = Button
+Tab1:CreateToggle({
+   Name = "Noclip (Duvar Geçme)",
+   CurrentValue = false,
+   Callback = function(Value) Noclip = Value end,
+})
 
-    Button.MouseButton1Click:Connect(callback)
+-- ### SEKME: DEV SİSTEMLER & JAIL ###
+local TabGod = Window:CreateTab("ANA SİSTEMLER", 4483362458)
+
+TabGod:CreateButton({
+   Name = "Infinite Yield (Admin Komutları)",
+   Callback = function()
+       loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+       Rayfield:Notify({Title = "ADMİN AKTİF", Content = "Infinite Yield Açıldı!", Duration = 5})
+   end,
+})
+
+TabGod:CreateToggle({
+   Name = "Server Lagger",
+   CurrentValue = false,
+   Callback = function(Value)
+       LaggerActive = Value
+       if LaggerActive then
+           task.spawn(function()
+               while LaggerActive do
+                   for i = 1, 500 do
+                       pcall(function()
+                           local p = Instance.new("RemoteEvent", game.ReplicatedStorage)
+                           p:Destroy()
+                       end)
+                   end
+                   task.wait(0.1)
+               end
+           end)
+       end
+   end,
+})
+
+-- JAIL KISMI
+local function GetPlayerList()
+    local players = {}
+    for _, v in pairs(game.Players:GetPlayers()) do
+        if v ~= game.Players.LocalPlayer then table.insert(players, v.Name) end
+    end
+    return players
 end
 
--- ÖZELLİKLERİ EKLEYELİM
-CreateButton("Hız Hilesi (Speed)", function()
-    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 100
+local Dropdown = TabGod:CreateDropdown({
+   Name = "Hapis İçin Oyuncu Seç",
+   Options = GetPlayerList(),
+   CurrentOption = "",
+   Callback = function(Option) SelectedPlayer = Option[1] end,
+})
+
+TabGod:CreateButton({
+   Name = "Listeyi Yenile",
+   Callback = function() Dropdown:Refresh(GetPlayerList()) end,
+})
+
+TabGod:CreateButton({
+   Name = "SEÇİLENİ HAPSE AT (JAIL)",
+   Callback = function()
+       if SelectedPlayer then
+           local target = game.Players:FindFirstChild(SelectedPlayer)
+           if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+               local pos = target.Character.HumanoidRootPart.Position
+               local cage = Instance.new("Part", workspace)
+               cage.Name = "YusufJailBox"
+               cage.Size = Vector3.new(12, 12, 12)
+               cage.CFrame = CFrame.new(pos)
+               cage.Transparency = 0.6
+               cage.BrickColor = BrickColor.new("Bright red")
+               cage.Material = Enum.Material.ForceField
+               cage.Anchored = true
+               cage.CanCollide = true
+               Rayfield:Notify({Title = "HAPİS", Content = SelectedPlayer .. " hapsedildi!", Duration = 3})
+           end
+       end
+   end,
+})
+
+TabGod:CreateButton({
+   Name = "Tüm Hapisleri Boşalt",
+   Callback = function()
+       for _, v in pairs(workspace:GetChildren()) do
+           if v.Name == "YusufJailBox" then v:Destroy() end
+       end
+   end,
+})
+
+-- ### SEKME: GÖRSEL (ESP) ###
+local TabVisual = Window:CreateTab("GÖRSEL", 4483362458)
+
+TabVisual:CreateToggle({
+   Name = "ESP (Oyuncuları Gör)",
+   CurrentValue = false,
+   Callback = function(Value)
+       ESPActive = Value
+       if not ESPActive then
+           for _, p in pairs(game.Players:GetPlayers()) do
+               if p.Character and p.Character:FindFirstChild("YusufHighlight") then
+                   p.Character.YusufHighlight:Destroy()
+               end
+           end
+       end
+   end,
+})
+
+-- ### DÖNGÜLER ###
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if InfJump then game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping") end
 end)
 
-CreateButton("Sons
+game:GetService("RunService").Stepped:Connect(function()
+    if SpeedActive and game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+        game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = SpeedValue
+    end
+    if Noclip and game.Players.LocalPlayer.Character then
+        for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+            if v:IsA("BasePart") then v.CanCollide = false end
+        end
+    end
+    if ESPActive then
+        for _, p in pairs(game.Players:GetPlayers()) do
+            if p ~= game.Players.LocalPlayer and p.Character and not p.Character:FindFirstChild("YusufHighlight") then
+                local hl = Instance.new("Highlight", p.Character)
+                hl.Name = "YusufHighlight"
+                hl.FillColor = Color3.fromRGB(255, 0, 0)
+            end
+        end
+    end
+end)
+
+Rayfield:Notify({Title = "YUSUF V300", Content = "Jail Sistemi ve Max Power Aktif!", Duration = 5})
